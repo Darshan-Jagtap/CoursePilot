@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const app = require("./app");
 const { pool } = require("./config/db");
@@ -20,4 +20,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (require.main === module && process.env.VERCEL !== "1") {
+  startServer();
+}
+
+module.exports = app;
