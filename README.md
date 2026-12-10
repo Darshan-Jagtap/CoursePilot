@@ -117,29 +117,33 @@ This idempotently executes:
 ### 4.3 Configure Frontend Environment (`Frontend/.env`)
 
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_URL=/api
 ```
 
 ---
 
-## 5. Running the Application
+## 5. Running the Application (Monolithic Architecture)
 
-Open two terminals:
+`Frontend` builds directly into `Backend/public`, so a single Node.js/Express server serves both the React UI and the REST API on `http://localhost:5000`.
 
-**Terminal 1 — Backend API (`http://localhost:5000`)**
+### Build Frontend & Start Monolith (`http://localhost:5000`)
 ```bash
 cd Backend
-npm run dev
+npm run build:frontend
+npm start
 ```
 
-**Terminal 2 — Frontend UI (`http://localhost:5173`)**
+### Optional: Two-Terminal Development Mode (Hot Reload)
+If you want Vite HMR while developing the UI:
 ```bash
-cd Frontend
-npm install
-npm run dev
+# Terminal 1 — Backend API (http://localhost:5000)
+cd Backend && npm run dev
+
+# Terminal 2 — Frontend Dev Server (http://localhost:5173, proxies /api to :5000)
+cd Frontend && npm run dev
 ```
 
-- **Frontend App:** `http://localhost:5173`
+- **Application URL:** `http://localhost:5000` (or `http://localhost:5173` in Vite dev mode)
 - **Swagger Interactive API Docs:** `http://localhost:5000/api/docs`
 
 ### Demo Login Credentials

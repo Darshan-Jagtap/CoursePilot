@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -14,6 +16,7 @@ const notFoundMiddleware = require("./middleware/not-found.middleware");
 const errorMiddleware = require("./middleware/error.middleware");
 
 const app = express();
+const publicDir = path.join(__dirname, "..", "public");
 
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
@@ -22,7 +25,7 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
 
 app.use(
   helmet({
-    contentSecurityPolicy: false, // Allows Swagger UI inline assets cleanly
+    contentSecurityPolicy: false, // Allows Swagger UI and bundled assets cleanly
   })
 );
 
@@ -44,6 +47,10 @@ if (process.env.NODE_ENV !== "test") {
   app.use(morgan("dev"));
 }
 
+// Serve static frontend build from Backend/public
+app.use(express.static(publicDir));
+
+// API Routes
 app.get("/api/health", async (req, res, next) => {
   try {
     await db.query("SELECT 1");
@@ -62,6 +69,18 @@ app.use("/api/auth", authRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+
+// Return JSON 404 for unmatched API routes
+app.use("/api/{*splat}", notFoundMiddleware);
+
+// SPA fallback: serve index.html for client-side React Router routes
+app.get("/{*splat}", (req, res, next) => {
+  const indexPath = path.join(publicDir, "index.html");
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return next();
+});
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

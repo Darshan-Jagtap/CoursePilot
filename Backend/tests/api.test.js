@@ -63,6 +63,22 @@ describe("CoursePilot REST API Integration Tests", () => {
     assert.equal(res.data.success, true);
   });
 
+  it("Serves monolithic frontend and SPA routes from Backend/public", async () => {
+    const rootRes = await fetch(`${baseUrl}/`);
+    assert.equal(rootRes.status, 200);
+    const rootHtml = await rootRes.text();
+    assert.match(rootHtml, /CoursePilot/);
+
+    const spaRes = await fetch(`${baseUrl}/students`);
+    assert.equal(spaRes.status, 200);
+    const spaHtml = await spaRes.text();
+    assert.match(spaHtml, /CoursePilot/);
+
+    const api404 = await request("/api/unknown-endpoint");
+    assert.equal(api404.status, 404);
+    assert.equal(api404.data.success, false);
+  });
+
   it("Authenticates Admin and Student roles", async () => {
     const adminRes = await request("/api/auth/login", {
       method: "POST",
