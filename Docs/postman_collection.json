@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "CoursePilot API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for testing Authentication, Courses CRUD, Students CRUD, Course Rosters, and RBAC."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@coursepilot.edu\",\n  \"password\": \"Admin@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Login Student",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"aarav@example.com\",\n  \"password\": \"Student@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Courses - Get All",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/courses"
+      }
+    },
+    {
+      "name": "Courses - Create (Admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/courses",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"course_name\": \"Cloud Architecture\",\n  \"course_code\": \"CA201\",\n  \"course_duration\": 18,\n  \"description\": \"Distributed cloud design and Kubernetes.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Courses - Get Enrolled Students",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/courses/1/students"
+      }
+    },
+    {
+      "name": "Students - Get All (Joined with Course)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/students"
+      }
+    },
+    {
+      "name": "Students - Register Student (Admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/students",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Ishaan\",\n  \"last_name\": \"Deshmukh\",\n  \"email\": \"ishaan@example.com\",\n  \"phone\": \"9876500112\",\n  \"course_id\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Students - Update & Reassign Course (Admin)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/students/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Aarav\",\n  \"last_name\": \"Sharma\",\n  \"email\": \"aarav@example.com\",\n  \"phone\": \"9876543210\",\n  \"course_id\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "Students - Delete (Safe)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/students/1"
+      }
+    },
+    {
+      "name": "Students - Delete (Restrict Mode)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/students/1?mode=restrict"
+      }
+    }
+  ]
+}
