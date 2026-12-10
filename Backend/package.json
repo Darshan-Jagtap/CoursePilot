@@ -7,6 +7,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "db:init": "node src/db/initDb.js",
+    "build": "npm --prefix ../Frontend install --include=dev && npm --prefix ../Frontend run build",
     "build:frontend": "npm --prefix ../Frontend run build",
     "test": "node --test tests/api.test.js"
   },

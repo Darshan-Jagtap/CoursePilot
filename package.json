@@ -1,0 +1,12 @@
+{
+  "name": "coursepilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CoursePilot — Monolithic Student & Course Management Platform",
+  "scripts": {
+    "build": "npm --prefix Frontend install --include=dev && npm --prefix Frontend run build && npm --prefix Backend install",
+    "start": "npm --prefix Backend start",
+    "db:init": "npm --prefix Backend run db:init",
+    "test": "npm --prefix Backend test"
+  }
+}

@@ -16,7 +16,7 @@ const notFoundMiddleware = require("./middleware/not-found.middleware");
 const errorMiddleware = require("./middleware/error.middleware");
 
 const app = express();
-const publicDir = path.join(__dirname, "..", "public");
+const publicDir = path.resolve(__dirname, "..", "public");
 
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
@@ -74,12 +74,18 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/{*splat}", notFoundMiddleware);
 
 // SPA fallback: serve index.html for client-side React Router routes
-app.get("/{*splat}", (req, res, next) => {
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api")) {
+    return next();
+  }
   const indexPath = path.join(publicDir, "index.html");
   if (fs.existsSync(indexPath)) {
     return res.sendFile(indexPath);
   }
-  return next();
+  return res.status(503).json({
+    success: false,
+    message: "Frontend build not found in Backend/public. Run 'npm run build' to generate it.",
+  });
 });
 
 app.use(notFoundMiddleware);
